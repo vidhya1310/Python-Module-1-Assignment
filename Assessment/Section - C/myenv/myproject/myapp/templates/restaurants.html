@@ -1,0 +1,76 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Restaurants | DineQuick{% endblock %}
+
+{% block content %}
+
+<section class="container py-5">
+
+    <div class="text-center mb-5">
+        <h1 class="fw-bold">Our Restaurants 🍽️</h1>
+        <p class="text-muted">
+            Choose your favourite restaurant and enjoy delicious food.
+        </p>
+    </div>
+
+    <div class="row">
+
+        {% for restaurant in restaurants %}
+
+        <div class="col-md-4 mb-4">
+
+            <div class="card shadow h-100">
+
+                {% if restaurant.image %}
+                    <img src="{{ restaurant.image.url }}"
+                         class="card-img-top"
+                         alt="{{ restaurant.name }}"
+                         style="height:220px; object-fit:cover;">
+                {% else %}
+                    <div class="bg-light text-center py-5">
+                        <h1>🍴</h1>
+                        <p>No Image Available</p>
+                    </div>
+                {% endif %}
+
+                <div class="card-body">
+
+                    <h4 class="card-title fw-bold">
+                        {{ restaurant.name }}
+                    </h4>
+
+                    <p class="card-text">
+                        {{ restaurant.address }}
+                    </p>
+
+                    <p class="text-muted">
+                        📞 {{ restaurant.phone }}
+                    </p>
+
+                    <a href="{% url 'menu' restaurant.id %}"
+                       class="btn btn-dark w-100">
+                        View Menu
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="col-12 text-center">
+            <div class="alert alert-info">
+                No restaurants available right now.
+            </div>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}

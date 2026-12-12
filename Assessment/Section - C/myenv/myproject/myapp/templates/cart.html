@@ -1,0 +1,166 @@
+
+{% extends 'base.html' %}
+
+{% block title %}My Cart | DineQuick{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <h1 class="text-center fw-bold mb-4">
+        🛒 My Shopping Cart
+    </h1>
+
+    {% if cart_items %}
+
+    <div class="table-responsive">
+
+        <table class="table table-bordered table-hover align-middle">
+
+            <thead class="table-dark">
+                <tr>
+                    <th>Food Item</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Total</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for cart_item in cart_items %}
+
+                <tr>
+
+                    <td>
+                        <strong>{{ cart_item.item.name }}</strong>
+                    </td>
+
+                    <td>
+                        ₹{{ cart_item.item.price }}
+                    </td>
+
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+
+                            <!-- Decrease Quantity -->
+                            <form method="POST"
+                                  action="{% url 'update_cart' cart_item.item.id %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="decrease">
+
+                                <button type="submit"
+                                        class="btn btn-danger btn-sm">
+                                    −
+                                </button>
+                            </form>
+
+                            <!-- Current Quantity -->
+                            <strong>{{ cart_item.quantity }}</strong>
+
+                            <!-- Increase Quantity -->
+                            <form method="POST"
+                                  action="{% url 'update_cart' cart_item.item.id %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="increase">
+
+                                <button type="submit"
+                                        class="btn btn-success btn-sm">
+                                    +
+                                </button>
+                            </form>
+
+                        </div>
+                    </td>
+
+                    <td>
+                        ₹{{ cart_item.item_total }}
+                    </td>
+
+                    <td>
+                        <form method="POST"
+                              action="{% url 'remove_from_cart' cart_item.item.id %}">
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="btn btn-danger btn-sm">
+                                Remove
+                            </button>
+                        </form>
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- Order Summary -->
+    <div class="row justify-content-end">
+
+        <div class="col-md-5">
+
+            <div class="card shadow p-4">
+
+                <h4 class="fw-bold">
+                    Order Summary
+                </h4>
+
+                <hr>
+
+                <div class="d-flex justify-content-between">
+
+                    <span>Total Amount:</span>
+
+                    <strong class="text-success">
+                        ₹{{ cart_total }}
+                    </strong>
+
+                </div>
+
+                <a href="{% url 'checkout' %}"
+                   class="btn btn-warning w-100 mt-4">
+                    Proceed to Checkout
+                </a>
+
+                <a href="{% url 'restaurants' %}"
+                   class="btn btn-outline-dark w-100 mt-2">
+                    Continue Shopping
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% else %}
+
+    <!-- Empty Cart -->
+    <div class="text-center py-5">
+
+        <h1>🛒</h1>
+
+        <h3>Your Cart is Empty!</h3>
+
+        <p class="text-muted">
+            Add some delicious food to your cart.
+        </p>
+
+        <a href="{% url 'restaurants' %}"
+           class="btn btn-warning mt-3">
+            Explore Restaurants
+        </a>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

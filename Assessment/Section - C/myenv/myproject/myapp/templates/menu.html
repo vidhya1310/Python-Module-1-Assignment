@@ -1,0 +1,85 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Menu | DineQuick{% endblock %}
+
+{% block content %}
+
+<section class="container py-5">
+
+    <div class="text-center mb-5">
+        <h1 class="fw-bold">{{ restaurant.name }}</h1>
+        <p class="text-muted">
+            Explore our delicious food menu 🍕
+        </p>
+        <p>📍 {{ restaurant.address }}</p>
+    </div>
+
+    <div class="row">
+
+        {% for item in menu_items %}
+
+        <div class="col-md-4 mb-4">
+
+            <div class="card shadow h-100">
+
+                {% if item.image %}
+                    <img src="{{ item.image.url }}"
+                         class="card-img-top"
+                         alt="{{ item.name }}"
+                         style="height:220px; object-fit:cover;">
+                {% else %}
+                    <div class="bg-light text-center py-5">
+                        <h1>🍽️</h1>
+                        <p>No Image Available</p>
+                    </div>
+                {% endif %}
+
+                <div class="card-body d-flex flex-column">
+
+                    <h4 class="fw-bold">
+                        {{ item.name }}
+                    </h4>
+
+                    <p class="text-muted">
+                        {{ item.description }}
+                    </p>
+
+                    <h5 class="text-success fw-bold">
+                        ₹{{ item.price }}
+                    </h5>
+
+                    <div class="mt-auto">
+                        <a href="{% url 'add_to_cart' item.id %}"
+                           class="btn btn-warning w-100">
+                            Add to Cart 🛒
+                        </a>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="col-12 text-center">
+            <div class="alert alert-info">
+                No food items available in this restaurant.
+            </div>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="text-center mt-4">
+        <a href="{% url 'restaurants' %}" class="btn btn-outline-dark">
+            ← Back to Restaurants
+        </a>
+    </div>
+
+</section>
+
+{% endblock %}
