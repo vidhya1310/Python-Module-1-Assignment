@@ -1,0 +1,3 @@
+When I tested the original AI code, it silently ignored an empty `max_price=` parameter instead of returning HTTP 400, and crashed with a `ValidationError` when given `max_price=nan` because `float("nan")` does not raise `ValueError`.
+In the corrected code, I checked `"max_price" in request.GET` so empty values are rejected properly, and switched from `float()` to `Decimal()` with `is_finite()` to safely block `nan` and `inf` while matching the model's `DecimalField`.
+I also added `.order_by("id")` to the ORM query so the returned menu items always appear in a consistent order.

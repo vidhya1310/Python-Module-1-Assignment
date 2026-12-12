@@ -1,0 +1,94 @@
+D SECTION D — TESTING REPORT
+====================================
+Test Runner: Django TestCase (`python manage.py test -v 2`)
+Database: SQLite in-memory test database (created automatically by Django)
+
+----------------------------------------------------------------------
+1. TESTING THE AI ORIGINAL CODE (02_AI_Original_Code.py)
+----------------------------------------------------------------------
+Command run: python manage.py test -v 2
+Summary: Ran 11 tests in 5.004s — FAILED (failures=1, errors=1)
+
+Scenario Results on Original Code:
+1. Unauthenticated user -> GET /api/menu/1/
+   Expected: HTTP 403 {"error": "Authentication required"}
+   Actual:   HTTP 403 (PASS)
+
+2. Authenticated user -> GET /api/menu/1/
+   Expected: HTTP 200 with menu items containing name, price, category
+   Actual:   HTTP 200 (PASS)
+
+3. Only available menu items returned
+   Expected: Items with available=False excluded
+   Actual:   Excluded (PASS)
+
+4. Menu items of another restaurant not returned
+   Expected: Items belonging to restaurant 2 excluded
+   Actual:   Excluded (PASS)
+
+5. max_price filtering -> GET /api/menu/1/?max_price=200
+   Expected: HTTP 200 returning items with price <= 200
+   Actual:   HTTP 200 with Paneer Tikka and Butter Naan (PASS)
+
+6. Invalid max_price -> GET /api/menu/1/?max_price=abc
+   Expected: HTTP 400 with JSON error
+   Actual:   HTTP 400 (PASS)
+
+7. Negative max_price -> GET /api/menu/1/?max_price=-50
+   Expected: HTTP 400 with JSON error
+   Actual:   HTTP 400 (PASS)
+
+8. Non-existing restaurant ID -> GET /api/menu/9999/
+   Expected: HTTP 404 with JSON error
+   Actual:   HTTP 404 (PASS)
+
+9. POST request -> POST /api/menu/1/
+   Expected: HTTP 405
+   Actual:   HTTP 405 (PASS)
+
+10. Empty max_price -> GET /api/menu/1/?max_price=
+    Expected: HTTP 400 with JSON error
+    Actual:   HTTP 200 (FAIL: AssertionError: 200 != 400)
+
+11. Non-finite max_price -> GET /api/menu/1/?max_price=nan
+    Expected: HTTP 400 with JSON error
+    Actual:   Unhandled ValidationError crash inside DecimalField lookup (ERROR)
+
+----------------------------------------------------------------------
+2. GENUINE BUGS / LIMITATIONS FOUND & FIXED
+----------------------------------------------------------------------
+Bug 1 (Silent ignore on empty query value):
+  The original code used `if max_price:`, so `?max_price=` (empty string)
+  evaluated to False and was silently ignored with HTTP 200 instead of
+  returning HTTP 400.
+
+Bug 2 (Crash on special float strings like "nan" and "inf"):
+  `float("nan")` does not raise `ValueError`, and `float("nan") < 0` is False.
+  Passing it into `MenuItem.objects.filter(price__lte=...)` on a DecimalField
+  raised an unhandled `django.core.exceptions.ValidationError`.
+
+Improvement (Decimal precision & deterministic ordering):
+  Switched from `float()` to `Decimal()` with `is_finite()` to match the
+  `DecimalField` model field accurately, and added `.order_by("id")` so
+  menu items are always returned in a consistent order.
+
+----------------------------------------------------------------------
+3. TESTING THE CORRECTED CODE (03_Corrected_Code.py)
+----------------------------------------------------------------------
+Command run: python manage.py test -v 2
+Summary: Ran 13 tests in 5.891s — OK (all 13 tests passed)
+
+All 9 core scenarios + 4 edge-case tests passed:
+- test_1_unauthenticated_user_returns_403 ... ok
+- test_2_authenticated_user_returns_200 ... ok
+- test_3_only_available_menu_items_returned ... ok
+- test_4_other_restaurant_items_not_returned ... ok
+- test_5_max_price_filtering ... ok
+- test_6_invalid_max_price_returns_400 ... ok
+- test_7_negative_max_price_returns_400 ... ok
+- test_8_non_existing_restaurant_returns_404 ... ok
+- test_9_post_request_returns_405 ... ok
+- test_10_empty_max_price_returns_400 ... ok
+- test_11_nan_max_price_returns_400 ... ok
+- test_12_inf_max_price_returns_400 ... ok
+- test_13_zero_max_price_works ... ok

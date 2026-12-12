@@ -1,0 +1,40 @@
+# MASTER PROMPT – D SECTION D: AI-AUGMENTED LEARNING
+
+Act as an expert Python Django Developer and beginner-friendly coding mentor.
+
+I want to complete my Django assignment:
+
+D Section D — AI-Augmented Learning
+
+Create a new Django project named `DSectionD` and an app named `myapp`.
+
+Requirements:
+1. Set up Django project and app properly.
+2. Configure the app in settings.py.
+3. Create Restaurant and MenuItem models:
+   - Restaurant: name
+   - MenuItem: name, price, category, available (BooleanField), restaurant (ForeignKey to Restaurant)
+4. Use SQLite default database.
+5. Create and apply migrations.
+6. Create a function-based Django API view at `GET /api/menu/<restaurant_id>/`:
+   - Accept GET requests only (return HTTP 405 for other methods).
+   - Check whether the requesting user is authenticated.
+   - If not authenticated, return HTTP 403 with JSON: {"error": "Authentication required"} (do not redirect to login).
+   - Use Django ORM to retrieve menu items belonging to the given restaurant.
+   - Return only menu items where available=True.
+   - Each menu item in the JSON response must contain: name, price, category.
+   - Support optional query parameter `max_price` (e.g., `/api/menu/1/?max_price=200`), returning items with price <= max_price.
+   - Handle invalid or negative `max_price` values properly with HTTP 400 and a descriptive JSON error.
+   - Handle non-existing restaurants with HTTP 404 and a descriptive JSON error (do not allow DoesNotExist exceptions to crash).
+   - Return all successful results in JSON format using Django's JsonResponse.
+   - Use a function-based view, not a class-based view.
+7. Test all 9 scenarios using Django's test client:
+   1. Unauthenticated user -> HTTP 403
+   2. Authenticated user -> HTTP 200
+   3. Only available menu items are returned
+   4. Menu items belonging to another restaurant are not returned
+   5. max_price filtering works correctly
+   6. Invalid max_price -> HTTP 400
+   7. Negative max_price -> HTTP 400
+   8. Non-existing restaurant ID -> HTTP 404
+   9. POST request -> HTTP 405
