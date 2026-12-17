@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Vaccine Slots | Suraksha{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">Schedule</span><h1>Available Vaccine Slots</h1><p>Review capacity and remaining seats for each slot.</p></div><a class="btn" href="{% url 'create_booking' %}">＋ New Booking</a></div>
+<div class="table-wrap"><table>
+<thead><tr><th>ID</th><th>Vaccine</th><th>Date</th><th>Time</th><th>Total Seats</th><th>Booked</th><th>Available</th></tr></thead>
+<tbody>{% for slot in slots %}<tr><td>#{{ slot.id }}</td><td><span class="badge">{{ slot.get_vaccine_type_display }}</span></td><td>{{ slot.date|date:"d M Y" }}</td><td>{{ slot.time|time:"h:i A" }}</td><td>{{ slot.total_seats }}</td><td>{{ slot.booked_seats }}</td><td><strong>{{ slot.available_seats }}</strong></td></tr>{% empty %}<tr><td colspan="7" class="empty-state">No vaccine slots available yet.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

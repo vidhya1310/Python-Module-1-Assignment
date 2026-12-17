@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Register | Suraksha{% endblock %}
+{% block content %}
+<div class="auth-wrap"><form method="POST">
+  {% csrf_token %}
+  <div class="auth-title"><div class="brand-mark">+</div><span class="eyebrow">Get started</span><h1>Create Account</h1><p>Register to use the front desk portal.</p></div>
+  {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+  <label for="username">Username</label><input id="username" type="text" name="username" placeholder="Choose username" autocomplete="username" required>
+  <label for="email">Email Address</label><input id="email" type="email" name="email" placeholder="name@example.com">
+  <label for="password">Password</label><input id="password" type="password" name="password" placeholder="Create password" autocomplete="new-password" required>
+  <button type="submit" style="width:100%;margin-top:18px">Create Account</button>
+  <div class="auth-foot">Already registered? <a href="{% url 'login' %}">Login here</a></div>
+</form></div>
+{% endblock %}

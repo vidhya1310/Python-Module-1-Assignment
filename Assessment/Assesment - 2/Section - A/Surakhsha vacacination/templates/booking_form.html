@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}New Booking | Suraksha{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">Registration</span><h1>Create Vaccination Booking</h1><p>Enter customer details and choose an available slot.</p></div></div>
+{% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+<form method="POST">
+  {% csrf_token %}
+  <div class="form-intro"><h2 style="margin:0;color:#172554">Customer Details</h2><p>All fields except home visit are required.</p></div>
+  <label for="customer_name">Customer Name</label><input id="customer_name" type="text" name="customer_name" placeholder="Enter full name" required>
+  <label for="phone">Phone Number</label><input id="phone" type="tel" name="phone" placeholder="Enter phone number" maxlength="15" required>
+  <label for="slot">Select Vaccine Slot</label>
+  <select id="slot" name="slot" required><option value="">Choose a slot</option>{% for slot in slots %}{% if slot.available_seats > 0 %}<option value="{{ slot.id }}">{{ slot.get_vaccine_type_display }} · {{ slot.date|date:"d M Y" }} · {{ slot.time|time:"h:i A" }} · {{ slot.available_seats }} seats left</option>{% endif %}{% endfor %}</select>
+  <label for="qty">Number of People (maximum 4)</label><input id="qty" type="number" name="qty" min="1" max="4" value="1" required>
+  <div class="checkbox-row"><input id="home_visit" type="checkbox" name="home_visit"><label for="home_visit">Home Visit (+ ₹400 per booking)</label></div>
+  <button type="submit">Confirm Booking</button>
+  <a class="btn btn-secondary" href="{% url 'slot_list' %}">Cancel</a>
+</form>
+{% endblock %}

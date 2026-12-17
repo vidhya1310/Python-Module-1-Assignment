@@ -1,0 +1,30 @@
+{
+  "info": {
+    "name": "Section B - Vaccination Booking API Q1-Q11",
+    "_postman_id": "b8c72d6e-1b3e-4aaf-9a1b-2b6dcb3e4b01",
+    "description": "Run in order against a fresh database. Q9 stores the token for staff requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "base_url", "value": "http://127.0.0.1:8000"},
+    {"key": "staff_username", "value": "staff_demo"},
+    {"key": "staff_password", "value": "StaffDemo@123"},
+    {"key": "token", "value": ""}
+  ],
+  "item": [
+    {"name":"Q1 - Slots page 2","request":{"method":"GET","header":[],"url":"{{base_url}}/api/v1/slots/?page=2"}},
+    {"name":"Q2 - Type 2 ordered by seats","request":{"method":"GET","header":[],"url":"{{base_url}}/api/v1/slots/?type=2&ordering=-seats"}},
+    {"name":"Q3 - Book slot 1","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"slot\":1,\"name\":\"Aman\",\"phone\":\"9876543210\",\"qty\":2,\"home\":false}"},"url":"{{base_url}}/api/v1/bookings/"}},
+    {"name":"Q4 - Book slot 2 with home visit","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"slot\":2,\"name\":\"Bela\",\"phone\":\"9123456780\",\"qty\":2,\"home\":true}"},"url":"{{base_url}}/api/v1/bookings/"}},
+    {"name":"Q5 - Book slot 3","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"slot\":3,\"name\":\"Chirag\",\"phone\":\"9876500011\",\"qty\":3,\"home\":false}"},"url":"{{base_url}}/api/v1/bookings/"}},
+    {"name":"Q6 - Insufficient seats expected 400","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"slot\":2,\"name\":\"Disha\",\"phone\":\"9988776655\",\"qty\":4,\"home\":false}"},"url":"{{base_url}}/api/v1/bookings/"}},
+    {"name":"Q7 - Over booking limit expected 400","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"slot\":6,\"name\":\"Esha\",\"phone\":\"9988776655\",\"qty\":5,\"home\":false}"},"url":"{{base_url}}/api/v1/bookings/"}},
+    {"name":"Q8 - Invalid phone expected 400","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"slot\":1,\"name\":\"Farhan\",\"phone\":\"12345\",\"qty\":1,\"home\":false}"},"url":"{{base_url}}/api/v1/bookings/"}},
+    {"name":"Q9a - Booking list without token expected 401","request":{"method":"GET","header":[],"url":"{{base_url}}/api/v1/bookings/"}},
+    {"name":"Q9b - Obtain staff token","event":[{"listen":"test","script":{"type":"text/javascript","exec":["if (pm.response.code === 200) { pm.collectionVariables.set('token', pm.response.json().token); }"]}}],"request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"username\":\"{{staff_username}}\",\"password\":\"{{staff_password}}\"}"},"url":"{{base_url}}/api/token/"}},
+    {"name":"Q9c - Booking list with token expected 200 count 3","request":{"method":"GET","header":[{"key":"Authorization","value":"Token {{token}}"}],"url":"{{base_url}}/api/v1/bookings/"}},
+    {"name":"Q10a - Cancel booking 2","request":{"method":"PATCH","header":[{"key":"Authorization","value":"Token {{token}}"},{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"status\":\"cancelled\"}"},"url":"{{base_url}}/api/v1/bookings/2/"}},
+    {"name":"Q10b - Check slot 2 seats restored","request":{"method":"GET","header":[],"url":"{{base_url}}/api/v1/slots/2/"}},
+    {"name":"Q11 - Admin summary","request":{"method":"GET","header":[{"key":"Authorization","value":"Token {{token}}"}],"url":"{{base_url}}/api/v1/summary/"}}
+  ]
+}
